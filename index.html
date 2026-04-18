@@ -1,22 +1,64 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>🏏 Captain AI Ultimate</title>
+<title>🏏 Captain AI PRO MAX</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-body{background:#0f172a;color:white;font-family:Arial;text-align:center}
-.screen{display:none;padding:10px}
+body{margin:0;background:#020617;color:white;font-family:Arial}
+.screen{display:none;padding:15px}
 .active{display:block}
-.box{background:#1e293b;padding:10px;margin:10px;border-radius:10px}
-button{padding:14px;margin:5px;border:none;border-radius:10px;background:#22c55e;color:white;font-size:16px}
+h2{text-align:center}
+
+button{
+width:90%;
+padding:14px;
+margin:6px;
+border:none;
+border-radius:12px;
+background:#22c55e;
+color:white;
+font-size:16px;
+}
+
+.run-btn{width:28%;margin:5px;padding:16px;font-size:18px}
 .danger{background:red}
-.big{font-size:30px;font-weight:bold}
-.card{background:#1e293b;margin:5px;padding:10px;border-radius:8px}
-input{padding:10px;margin:5px;border-radius:8px;border:none;width:80%}
-.popup{position:fixed;top:0;left:0;width:100%;height:100%;background:#000000cc;display:none}
-.popup-content{background:#1e293b;margin:50px;padding:20px;border-radius:12px}
-.highlight{border:2px solid #22c55e}
+
+.card{background:#1e293b;padding:15px;margin:10px;border-radius:12px}
+
+.player{
+display:inline-block;
+padding:12px;
+margin:6px;
+border-radius:10px;
+background:#1e293b;
+cursor:pointer;
+}
+.selected{background:#22c55e}
+
+input,select{
+width:90%;
+padding:14px;
+margin:10px;
+border-radius:10px;
+border:none;
+font-size:16px;
+}
+
+.popup{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:#000000cc;display:none;
+}
+.popup-content{
+background:#1e293b;margin:20px;padding:20px;border-radius:12px;
+}
+
+.player-card{
+background:#1e293b;padding:18px;margin:10px;border-radius:14px;text-align:center;cursor:pointer;
+font-size:18px;
+}
+.player-card:hover{background:#334155}
+.suggested{border:2px solid #22c55e;background:#064e3b}
 </style>
 </head>
 
@@ -24,65 +66,99 @@ input{padding:10px;margin:5px;border-radius:8px;border:none;width:80%}
 
 <!-- HOME -->
 <div id="home" class="screen active">
-<h2>🏏 Captain AI</h2>
-<button onclick="show('players')">👥 Players</button>
-<button onclick="show('select')">✅ Select Playing 11</button>
-<button onclick="show('mode')">▶ Start Match</button>
+<h2>🏏 Captain AI 😈</h2>
+<button onclick="show('add')">Add Player</button>
+<button onclick="show('select')">Select Team</button>
+<button onclick="show('mode')">Start Match</button>
 </div>
 
-<!-- PLAYERS -->
-<div id="players" class="screen">
-<input id="pName" placeholder="Name">
-<input id="pDesc" placeholder="Desc">
+<!-- ADD PLAYER -->
+<div id="add" class="screen">
+<h2>Add Player</h2>
+<input id="pName" placeholder="Player Name">
+<input id="pDesc" placeholder="Description">
 <button onclick="addPlayer()">Add</button>
-<div id="playerList"></div>
-<button onclick="show('home')">⬅ Back</button>
+<button onclick="show('home')">Back</button>
 </div>
 
-<!-- SELECT -->
+<!-- SELECT TEAM -->
 <div id="select" class="screen">
+<h2>Select Playing 11</h2>
 <div id="selectList"></div>
-<button onclick="saveTeam()">Save Team</button>
-<button onclick="show('home')">⬅ Back</button>
+<button onclick="goMode()">Save Team</button>
+<button onclick="show('home')">Back</button>
 </div>
 
-<!-- MODE -->
+<!-- MATCH SETUP -->
 <div id="mode" class="screen">
-<button onclick="setMode('bat')">Bat First</button>
-<button onclick="setMode('chase')">Chase</button>
-<div id="targetBox"></div>
-<button onclick="startMatch()">Start</button>
+<h2>Match Setup</h2>
+
+<select id="modeSelect">
+<option value="bat">Bat First</option>
+<option value="chase">Chasing</option>
+</select>
+
+<input id="targetInput" placeholder="Target / Projected Score">
+
+<h3>Select Openers</h3>
+<select id="strikerSelect"></select>
+<select id="nonStrikerSelect"></select>
+
+<button onclick="startMatch()">Start Match</button>
+<button onclick="show('home')">Back</button>
 </div>
 
 <!-- MATCH -->
 <div id="match" class="screen">
 
-<div class="box">
-<div id="score" class="big">0/0</div>
-<div id="overs"></div>
+<div class="card">
+<h2 id="score">0/0</h2>
+<div id="overs">0.0 overs</div>
 <div>Striker: <b id="s"></b></div>
 <div>Non-Striker: <b id="ns"></b></div>
 </div>
 
-<div class="box">
-<h3>Playing 11</h3>
-<div id="teamList"></div>
+<div style="text-align:center">
+<button class="run-btn" onclick="run(0)">0</button>
+<button class="run-btn" onclick="run(1)">1</button>
+<button class="run-btn" onclick="run(2)">2</button><br>
+
+<button class="run-btn" onclick="run(3)">3</button>
+<button class="run-btn" onclick="run(4)">4</button>
+<button class="run-btn" onclick="run(5)">5</button><br>
+
+<button class="run-btn" onclick="run(6)">6</button>
+<button class="run-btn danger" onclick="wicket()">W</button>
 </div>
 
-<div>
-<button onclick="run(0)">0</button>
-<button onclick="run(1)">1</button>
-<button onclick="run(2)">2</button>
-<button onclick="run(3)">3</button>
-<button onclick="run(4)">4</button>
-<button onclick="run(6)">6</button>
+<h3>Extras</h3>
+<div style="text-align:center">
+<button class="run-btn" onclick="wide(0)">WD</button>
+<button class="run-btn" onclick="wide(1)">WD+1</button>
+<button class="run-btn" onclick="wide(2)">WD+2</button><br>
+
+<button class="run-btn" onclick="wide(3)">WD+3</button>
+<button class="run-btn" onclick="wide(4)">WD+4</button>
+<button class="run-btn" onclick="wide(5)">WD+5</button><br>
+
+<button class="run-btn" onclick="noBall(0)">NB</button>
+<button class="run-btn" onclick="noBall(1)">NB+1</button>
+<button class="run-btn" onclick="noBall(2)">NB+2</button><br>
+
+<button class="run-btn" onclick="noBall(3)">NB+3</button>
+<button class="run-btn" onclick="noBall(4)">NB+4</button>
+<button class="run-btn" onclick="noBall(6)">NB+6</button>
+
+<button class="run-btn danger" onclick="runOut()">RUN OUT</button>
 </div>
 
-<button class="danger" onclick="wicket()">WICKET</button>
+<h3>Ball History</h3>
+<div id="historyBox"></div>
 
-<h2 id="next"></h2>
+<button onclick="undo()" style="background:#f59e0b;">Undo</button>
 
-<button onclick="show('home')">End Match</button>
+<h3 id="next"></h3>
+<button onclick="reset()">End Match</button>
 
 </div>
 
@@ -91,205 +167,264 @@ input{padding:10px;margin:5px;border-radius:8px;border:none;width:80%}
 <div class="popup-content">
 <h3>Select Next Batter</h3>
 <div id="popupList"></div>
-<button onclick="closePopup()">Cancel</button>
 </div>
 </div>
 
 <script>
 
-// DEFAULT PLAYERS
+function el(id){return document.getElementById(id);}
+
+// INIT PLAYERS
 if(!localStorage.players){
 localStorage.players = JSON.stringify([
-{name:"Abhishek",desc:"hitter"},
-{name:"Pushpraj",desc:"anchor"},
-{name:"Vikas",desc:"steady"},
-{name:"Nitin",desc:"aggressive"},
-{name:"Amit",desc:"best saver"},
-{name:"Tinu",desc:"stabilizer"},
-{name:"Ram",desc:"safe"},
-{name:"Rohit",desc:"best hitter"},
-{name:"Vikku",desc:"hitter"},
-{name:"Sonu",desc:"all round"},
-{name:"Vishal",desc:"stabilizer"},
-{name:"Arvind",desc:"hitter"},
-{name:"Rohan",desc:"all round"}
+{name:"Abhishek"},{name:"Pushpraj"},{name:"Vikas"},{name:"Nitin"},
+{name:"Amit"},{name:"Tinu"},{name:"Ram"},{name:"Rohit"},
+{name:"Vikku"},{name:"Sonu"},{name:"Vishal"},{name:"Arvind"},{name:"Rohan"}
 ]);
 }
 
 let players = JSON.parse(localStorage.players);
-let team=[];
-
-let score=0,wk=0,balls=0,target=160,mode="";
+let team=[], outPlayers=[];
+let score=0,wk=0,balls=0;
 let striker="",nonStriker="";
+let stats={}, history=[];
 
 // NAV
 function show(id){
 document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-
-if(id==="players") renderPlayers();
+el(id).classList.add('active');
 if(id==="select") renderSelect();
 }
 
 // ADD PLAYER
 function addPlayer(){
-players.push({name:pName.value,desc:pDesc.value});
+if(!pName.value){alert("Enter name");return;}
+players.push({name:pName.value});
 localStorage.players = JSON.stringify(players);
-renderPlayers();
-}
-
-// RENDER PLAYERS
-function renderPlayers(){
-playerList.innerHTML="";
-players.forEach(p=>{
-playerList.innerHTML += `<div class="card">${p.name}</div>`;
-});
+pName.value="";pDesc.value="";
+alert("Added");
 }
 
 // SELECT TEAM
 function renderSelect(){
-selectList.innerHTML="";
+el("selectList").innerHTML="";
 players.forEach(p=>{
-selectList.innerHTML += `<div><input type="checkbox" value="${p.name}">${p.name}</div>`;
+let cls = team.includes(p.name)?"player selected":"player";
+el("selectList").innerHTML+=
+`<div class="${cls}" onclick="toggle('${p.name}')">${p.name}</div>`;
 });
 }
-
-// SAVE TEAM
-function saveTeam(){
-team=[...document.querySelectorAll('#select input:checked')].map(x=>x.value);
-alert("Team Saved");
+function toggle(n){
+team.includes(n)?team=team.filter(p=>p!==n):team.push(n);
+renderSelect();
 }
 
 // MODE
-function setMode(m){
-mode=m;
-targetBox.innerHTML = `<input id="targetInput" placeholder="Target">`;
+function goMode(){
+if(team.length<2){alert("Select players");return;}
+show("mode");
+
+el("strikerSelect").innerHTML="";
+el("nonStrikerSelect").innerHTML="";
+team.forEach(p=>{
+el("strikerSelect").innerHTML+=`<option>${p}</option>`;
+el("nonStrikerSelect").innerHTML+=`<option>${p}</option>`;
+});
 }
 
 // START MATCH
 function startMatch(){
+striker=el("strikerSelect").value;
+nonStriker=el("nonStrikerSelect").value;
 
-if(team.length<2){
-alert("Select at least 2 players");
-return;
-}
+if(striker===nonStriker){alert("Different players");return;}
 
-score=0;wk=0;balls=0;
+score=0;wk=0;balls=0;outPlayers=[];history=[];
+team.forEach(p=>stats[p]={runs:0,balls:0});
 
-target = parseInt(targetInput?.value || 160);
-
-striker = team[0];
-nonStriker = team[1];
-
-show('match');
-
-renderTeam();
+show("match");
 update();
+suggest();
+renderHistory(); // FIXED
 }
 
-// SHOW TEAM
-function renderTeam(){
-teamList.innerHTML="";
-team.forEach(p=>{
-teamList.innerHTML += `<div class="card">${p}</div>`;
+// SAVE STATE (FIXED)
+function saveState(type,data){
+history.push({
+score:score,
+wk:wk,
+balls:balls,
+striker:striker,
+nonStriker:nonStriker,
+stats:JSON.parse(JSON.stringify(stats)),
+outPlayers:[...outPlayers],
+type:type,
+data:data||{}
 });
 }
 
 // UPDATE
 function update(){
-scoreEl.innerText = score+"/"+wk;
-overs.innerText = "Overs: "+Math.floor(balls/6)+"."+balls%6;
-s.innerText = striker;
-ns.innerText = nonStriker;
+el("score").innerText=score+"/"+wk;
+el("overs").innerText=Math.floor(balls/6)+"."+(balls%6)+" overs";
+el("s").innerText=striker+" ("+stats[striker].runs+")";
+el("ns").innerText=nonStriker+" ("+stats[nonStriker].runs+")";
 }
 
 // RUN
 function run(r){
-score+=r;
-balls++;
-
-if(r%2===1) swap();
+saveState("run",{r});
+score+=r;balls++;
+stats[striker].runs+=r;stats[striker].balls++;
+if(r%2) swap();
 if(balls%6===0) swap();
-
-update();
-suggest();
+update();suggest();renderHistory();
 }
 
-// SWAP
-function swap(){
-[striker,nonStriker] = [nonStriker,striker];
-}
+function swap(){[striker,nonStriker]=[nonStriker,striker];}
 
-// WICKET → POPUP
+// WICKET
 function wicket(){
-wk++;
-balls++;
-update();
-openPopup();
+saveState("wicket",{});
+outPlayers.push(striker);
+wk++;balls++;stats[striker].balls++;
+update();openPopup();renderHistory();
+}
+
+// RUNOUT
+function runOut(){
+saveState("runout",{});
+outPlayers.push(striker);
+wk++;balls++;stats[striker].balls++;
+update();openPopup();renderHistory();
+}
+
+// WIDE
+function wide(r=0){
+saveState("wide",{r});
+score+=1+r;
+if(r%2) swap();
+update();renderHistory();
+}
+
+// NO BALL
+function noBall(r=0){
+saveState("noball",{r});
+score+=1+r;
+stats[striker].runs+=r;
+update();renderHistory();
+}
+
+// AI ROLE
+function getRole(name){
+name=name.toLowerCase();
+if(name.includes("rohit")||name.includes("vikku")||name.includes("arvind")||name.includes("abhishek")) return "hitter";
+if(name.includes("amit")||name.includes("tinu")||name.includes("ram")||name.includes("sonu")) return "stabilizer";
+return "balanced";
+}
+
+// AI SUGGEST
+function getBestPlayer(left){
+let oversDone=balls/6;
+let wickets=wk;
+
+let hitters=left.filter(p=>getRole(p)==="hitter");
+let stabilizers=left.filter(p=>getRole(p)==="stabilizer");
+let balanced=left.filter(p=>getRole(p)==="balanced");
+
+if(oversDone<6 && wickets>=2) return stabilizers[0]||left[0];
+if(wickets>=5) return stabilizers.find(p=>p.includes("Amit"))||
+stabilizers.find(p=>p.includes("Ram"))||stabilizers[0]||left[0];
+if(oversDone>=15){
+return hitters.find(p=>p.includes("Rohit"))||
+hitters.find(p=>p.includes("Abhishek"))||
+hitters[0]||left[0];
+}
+return balanced[0]||stabilizers[0]||left[0];
+}
+
+function suggest(){
+let left=team.filter(p=>!outPlayers.includes(p)&&p!==striker&&p!==nonStriker);
+if(left.length===0){el("next").innerText="All Out";return;}
+let best=getBestPlayer(left);
+el("next").innerText="🔥 Next: "+best;
 }
 
 // POPUP
 function openPopup(){
-
-let left = team.filter(p=>p!==striker && p!==nonStriker);
-
-popupList.innerHTML="";
-
-let suggested = getSuggested(left);
+let left=team.filter(p=>!outPlayers.includes(p)&&p!==nonStriker);
+el("popupList").innerHTML="";
+let best=getBestPlayer(left);
 
 left.forEach(p=>{
-
-let cls = (p===suggested) ? "card highlight" : "card";
-
-popupList.innerHTML += `
-<div class="${cls}">
-${p}
-<button onclick="selectPlayer('${p}')">Select</button>
+let cls=p===best?"player-card suggested":"player-card";
+el("popupList").innerHTML+=`
+<div class="${cls}" onclick="selectPlayer('${p}')">
+${p} ${p===best?'🔥':''}
 </div>`;
 });
-
-popup.style.display="block";
+el("popup").style.display="block";
 }
 
-function closePopup(){
-popup.style.display="none";
+function selectPlayer(n){
+striker=n;
+el("popup").style.display="none";
+update();suggest();
 }
 
-function selectPlayer(name){
-striker=name;
-closePopup();
-update();
-suggest();
+// 🔥 HISTORY FIXED
+function renderHistory(){
+
+let box=el("historyBox");
+if(!box) return;
+
+box.innerHTML="";
+
+let overMap={},ballCount=0;
+
+history.forEach(h=>{
+
+let text="-";
+
+if(h.type==="run") text=h.data?.r ?? 0;
+if(h.type==="wicket") text="W";
+if(h.type==="runout") text="RO";
+if(h.type==="wide") text="WD"+(h.data?.r ? "+"+h.data.r:"");
+if(h.type==="noball") text="NB"+(h.data?.r ? "+"+h.data.r:"");
+
+if(h.type!=="wide" && h.type!=="noball") ballCount++;
+
+let over=Math.floor((ballCount-1)/6);
+
+if(!overMap[over]) overMap[over]=[];
+
+overMap[over].push(text);
+});
+
+Object.keys(overMap).reverse().forEach(o=>{
+
+let balls=overMap[o].join(" ");
+
+box.innerHTML+=`
+<div style="background:#1e293b;padding:10px;margin:8px;border-radius:10px;">
+<b>Over ${parseInt(o)+1}</b> → ${balls}
+</div>`;
+});
 }
 
-// AI LOGIC
-function getSuggested(left){
-
-let hitters=["Rohit","Vikku","Arvind","Abhishek"];
-let stabilizers=["Amit","Tinu","Ram","Sonu"];
-
-let over=Math.floor(balls/6);
-
-if(over>=15){
-return hitters.find(p=>left.includes(p)) || left[0];
+// UNDO
+function undo(){
+if(history.length===0){alert("Nothing to undo");return;}
+let prev=history.pop();
+score=prev.score;wk=prev.wk;balls=prev.balls;
+striker=prev.striker;nonStriker=prev.nonStriker;
+stats=prev.stats;outPlayers=prev.outPlayers;
+update();suggest();renderHistory();
 }
 
-if(over<6 && wk>=2){
-return left.includes("Amit")?"Amit":left[0];
-}
-
-if(wk>=4){
-return stabilizers.find(p=>left.includes(p)) || left[0];
-}
-
-return stabilizers.find(p=>left.includes(p)) || left[0];
-}
-
-// SHOW SUGGESTION
-function suggest(){
-let left = team.filter(p=>p!==striker && p!==nonStriker);
-let next = getSuggested(left);
-nextEl.innerText = "🔥 Suggested: "+next;
+// RESET
+function reset(){
+team=[];outPlayers=[];show("home");
 }
 
 </script>
