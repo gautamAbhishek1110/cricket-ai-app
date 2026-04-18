@@ -1,294 +1,296 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>🏏 Captain AI PRO MAX</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏏 Captain AI Ultimate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        body { font-family: Arial; background:#0f172a; color:white; margin:0; text-align:center; }
-
-        .screen { display:none; padding:15px; }
-        .active { display:block; }
-
-        .box { background:#1e293b; padding:15px; margin:10px; border-radius:12px; }
-
-        button {
-            padding:12px;
-            margin:5px;
-            border:none;
-            border-radius:8px;
-            background:#22c55e;
-            color:white;
-        }
-
-        .danger { background:#ef4444; }
-        .big { font-size:32px; font-weight:bold; }
-        .card { background:#1e293b; padding:10px; margin:8px; border-radius:10px; }
-
-        .info { font-size:14px; color:#cbd5f5; }
-    </style>
+<style>
+body{background:#0f172a;color:white;font-family:Arial;text-align:center}
+.screen{display:none;padding:10px}
+.active{display:block}
+.box{background:#1e293b;padding:10px;margin:10px;border-radius:10px}
+button{padding:14px;margin:5px;border:none;border-radius:10px;background:#22c55e;color:white;font-size:16px}
+.danger{background:red}
+.big{font-size:30px;font-weight:bold}
+.card{background:#1e293b;margin:5px;padding:10px;border-radius:8px}
+input{padding:10px;margin:5px;border-radius:8px;border:none;width:80%}
+.popup{position:fixed;top:0;left:0;width:100%;height:100%;background:#000000cc;display:none}
+.popup-content{background:#1e293b;margin:50px;padding:20px;border-radius:12px}
+.highlight{border:2px solid #22c55e}
+</style>
 </head>
 
 <body>
 
 <!-- HOME -->
 <div id="home" class="screen active">
-    <h2>🏏 Captain AI</h2>
+<h2>🏏 Captain AI</h2>
+<button onclick="show('players')">👥 Players</button>
+<button onclick="show('select')">✅ Select Playing 11</button>
+<button onclick="show('mode')">▶ Start Match</button>
+</div>
 
-    <button onclick="showScreen('match')">▶ Start Match</button>
-    <button onclick="showScreen('history')">📊 Match History</button>
-    <button onclick="showScreen('stats')">📈 Player Stats</button>
+<!-- PLAYERS -->
+<div id="players" class="screen">
+<input id="pName" placeholder="Name">
+<input id="pDesc" placeholder="Desc">
+<button onclick="addPlayer()">Add</button>
+<div id="playerList"></div>
+<button onclick="show('home')">⬅ Back</button>
+</div>
+
+<!-- SELECT -->
+<div id="select" class="screen">
+<div id="selectList"></div>
+<button onclick="saveTeam()">Save Team</button>
+<button onclick="show('home')">⬅ Back</button>
+</div>
+
+<!-- MODE -->
+<div id="mode" class="screen">
+<button onclick="setMode('bat')">Bat First</button>
+<button onclick="setMode('chase')">Chase</button>
+<div id="targetBox"></div>
+<button onclick="startMatch()">Start</button>
 </div>
 
 <!-- MATCH -->
 <div id="match" class="screen">
 
-    <div class="box">
-        <div id="score" class="big">0/0 (0.0)</div>
-        <div id="rr" class="info"></div>
-
-        <div>Striker: <b id="sName"></b> (<span id="sR">0</span>/<span id="sB">0</span>)</div>
-        <div>Non-Striker: <b id="nsName"></b></div>
-    </div>
-
-    <div>
-        <button onclick="run(0)">0</button>
-        <button onclick="run(1)">1</button>
-        <button onclick="run(2)">2</button>
-        <button onclick="run(4)">4</button>
-        <button onclick="run(6)">6</button>
-    </div>
-
-    <div>
-        <button class="danger" onclick="wicket()">WICKET</button>
-    </div>
-
-    <div class="info" id="next"></div>
-    <div class="info" id="comment"></div>
-
-    <button onclick="endMatch()">🏁 End Match</button>
-    <button onclick="showScreen('home')">⬅ Back</button>
+<div class="box">
+<div id="score" class="big">0/0</div>
+<div id="overs"></div>
+<div>Striker: <b id="s"></b></div>
+<div>Non-Striker: <b id="ns"></b></div>
 </div>
 
-<!-- HISTORY -->
-<div id="history" class="screen">
-    <h3>📊 Match History</h3>
-    <div id="historyList"></div>
-    <button onclick="showScreen('home')">⬅ Back</button>
+<div class="box">
+<h3>Playing 11</h3>
+<div id="teamList"></div>
 </div>
 
-<!-- STATS -->
-<div id="stats" class="screen">
-    <h3>📈 Player Stats</h3>
-    <div id="statsList"></div>
-    <button onclick="showScreen('home')">⬅ Back</button>
+<div>
+<button onclick="run(0)">0</button>
+<button onclick="run(1)">1</button>
+<button onclick="run(2)">2</button>
+<button onclick="run(3)">3</button>
+<button onclick="run(4)">4</button>
+<button onclick="run(6)">6</button>
+</div>
+
+<button class="danger" onclick="wicket()">WICKET</button>
+
+<h2 id="next"></h2>
+
+<button onclick="show('home')">End Match</button>
+
+</div>
+
+<!-- POPUP -->
+<div id="popup" class="popup">
+<div class="popup-content">
+<h3>Select Next Batter</h3>
+<div id="popupList"></div>
+<button onclick="closePopup()">Cancel</button>
+</div>
 </div>
 
 <script>
 
-// 🔥 TEAM
-let players = [
-"Abhishek","Pushpraj","Vikas","Nitin","Amit","Tinu",
-"Ram","Rohit","Vikku","Sonu","Vishal","Arvind","Rohan"
-];
-
-// 🔥 STATE
-let score=0, wickets=0, balls=0, target=160;
-
-let striker = {name:"Vikas",runs:0,balls:0};
-let nonStriker = {name:"Nitin"};
-
-// ---------------- NAV ----------------
-function showScreen(id){
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-
-    if(id==="history") loadHistory();
-    if(id==="stats") loadStats();
+// DEFAULT PLAYERS
+if(!localStorage.players){
+localStorage.players = JSON.stringify([
+{name:"Abhishek",desc:"hitter"},
+{name:"Pushpraj",desc:"anchor"},
+{name:"Vikas",desc:"steady"},
+{name:"Nitin",desc:"aggressive"},
+{name:"Amit",desc:"best saver"},
+{name:"Tinu",desc:"stabilizer"},
+{name:"Ram",desc:"safe"},
+{name:"Rohit",desc:"best hitter"},
+{name:"Vikku",desc:"hitter"},
+{name:"Sonu",desc:"all round"},
+{name:"Vishal",desc:"stabilizer"},
+{name:"Arvind",desc:"hitter"},
+{name:"Rohan",desc:"all round"}
+]);
 }
 
-// ---------------- UPDATE UI ----------------
-function update(){
+let players = JSON.parse(localStorage.players);
+let team=[];
 
-    let overs = Math.floor(balls/6);
-    let b = balls%6;
+let score=0,wk=0,balls=0,target=160,mode="";
+let striker="",nonStriker="";
 
-    scoreEl.innerText = `${score}/${wickets} (${overs}.${b})`;
+// NAV
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
 
-    sName.innerText = striker.name;
-    sR.innerText = striker.runs;
-    sB.innerText = striker.balls;
-
-    nsName.innerText = nonStriker.name;
-
-    let crr = score/(overs||1);
-    let rrr = (target-score)/(20-overs||1);
-
-    rr.innerText = `CRR: ${crr.toFixed(2)} | RRR: ${rrr.toFixed(2)}`;
+if(id==="players") renderPlayers();
+if(id==="select") renderSelect();
 }
 
-// ---------------- RUN ----------------
-function run(r){
-
-    score+=r;
-    balls++;
-
-    striker.runs+=r;
-    striker.balls++;
-
-    if(r%2) swap();
-    if(balls%6===0) swap();
-
-    comment(r);
-
-    update();
-    suggest();
+// ADD PLAYER
+function addPlayer(){
+players.push({name:pName.value,desc:pDesc.value});
+localStorage.players = JSON.stringify(players);
+renderPlayers();
 }
 
-// ---------------- SWAP ----------------
-function swap(){
-    let t=striker;
-    striker=nonStriker;
-    nonStriker=t;
+// RENDER PLAYERS
+function renderPlayers(){
+playerList.innerHTML="";
+players.forEach(p=>{
+playerList.innerHTML += `<div class="card">${p.name}</div>`;
+});
 }
 
-// ---------------- WICKET ----------------
-function wicket(){
-
-    updateStats(striker.name, striker.runs, striker.balls);
-
-    wickets++;
-    balls++;
-
-    striker = {name:"--",runs:0,balls:0};
-
-    comment("wicket");
-
-    update();
-    suggest();
+// SELECT TEAM
+function renderSelect(){
+selectList.innerHTML="";
+players.forEach(p=>{
+selectList.innerHTML += `<div><input type="checkbox" value="${p.name}">${p.name}</div>`;
+});
 }
 
-// ---------------- COMMENTARY ----------------
-function comment(r){
-
-    let text="";
-    if(r===6) text="💥 SIX!";
-    else if(r===4) text="🔥 FOUR!";
-    else if(r==="wicket") text="❌ WICKET!";
-    else text="Good play";
-
-    commentEl.innerText = text;
+// SAVE TEAM
+function saveTeam(){
+team=[...document.querySelectorAll('#select input:checked')].map(x=>x.value);
+alert("Team Saved");
 }
 
-// ---------------- AI NEXT ----------------
-function suggest(){
-
-    let remaining = players.filter(p =>
-        p!==striker.name && p!==nonStriker.name
-    );
-
-    let hitters = ["Rohit","Vikku","Arvind","Abhishek"];
-    let stabilizers = ["Amit","Tinu","Ram","Sonu"];
-
-    let overs = Math.floor(balls/6);
-
-    let next;
-
-    if(overs>=15){
-        next = hitters.find(p=>remaining.includes(p));
-    }
-    else if(wickets>=4){
-        next = stabilizers.find(p=>remaining.includes(p));
-    }
-    else{
-        next = stabilizers.find(p=>remaining.includes(p));
-    }
-
-    nextEl.innerText = "Next: "+(next||remaining[0]);
+// MODE
+function setMode(m){
+mode=m;
+targetBox.innerHTML = `<input id="targetInput" placeholder="Target">`;
 }
 
-// ---------------- END MATCH ----------------
-function endMatch(){
+// START MATCH
+function startMatch(){
 
-    saveMatch();
-
-    updateStats(striker.name, striker.runs, striker.balls);
-
-    alert("Match Saved!");
-    showScreen('home');
+if(team.length<2){
+alert("Select at least 2 players");
+return;
 }
 
-// ---------------- HISTORY ----------------
-function saveMatch(){
+score=0;wk=0;balls=0;
 
-    let match = {
-        score, wickets, balls,
-        date: new Date().toLocaleString()
-    };
+target = parseInt(targetInput?.value || 160);
 
-    let history = JSON.parse(localStorage.getItem("matches")||"[]");
-    history.push(match);
+striker = team[0];
+nonStriker = team[1];
 
-    localStorage.setItem("matches", JSON.stringify(history));
-}
+show('match');
 
-function loadHistory(){
-
-    let history = JSON.parse(localStorage.getItem("matches")||"[]");
-
-    historyList.innerHTML="";
-
-    history.reverse().forEach(m=>{
-        let overs = Math.floor(m.balls/6)+"."+(m.balls%6);
-
-        historyList.innerHTML+=`
-        <div class="card">
-            ${m.score}/${m.wickets} (${overs})<br>
-            ${m.date}
-        </div>`;
-    });
-}
-
-// ---------------- STATS ----------------
-function updateStats(player, runs, balls){
-
-    if(player==="--") return;
-
-    let stats = JSON.parse(localStorage.getItem("stats")||"{}");
-
-    if(!stats[player]){
-        stats[player] = {runs:0,balls:0,innings:0};
-    }
-
-    stats[player].runs += runs;
-    stats[player].balls += balls;
-    stats[player].innings += 1;
-
-    localStorage.setItem("stats", JSON.stringify(stats));
-}
-
-function loadStats(){
-
-    let stats = JSON.parse(localStorage.getItem("stats")||"{}");
-
-    statsList.innerHTML="";
-
-    for(let p in stats){
-
-        let s = stats[p];
-        let avg = (s.runs/s.innings).toFixed(1);
-        let sr = ((s.runs/s.balls)*100).toFixed(1);
-
-        statsList.innerHTML+=`
-        <div class="card">
-            <b>${p}</b><br>
-            Runs: ${s.runs} | Avg: ${avg} | SR: ${sr}
-        </div>`;
-    }
-}
-
-// INIT
+renderTeam();
 update();
+}
+
+// SHOW TEAM
+function renderTeam(){
+teamList.innerHTML="";
+team.forEach(p=>{
+teamList.innerHTML += `<div class="card">${p}</div>`;
+});
+}
+
+// UPDATE
+function update(){
+scoreEl.innerText = score+"/"+wk;
+overs.innerText = "Overs: "+Math.floor(balls/6)+"."+balls%6;
+s.innerText = striker;
+ns.innerText = nonStriker;
+}
+
+// RUN
+function run(r){
+score+=r;
+balls++;
+
+if(r%2===1) swap();
+if(balls%6===0) swap();
+
+update();
+suggest();
+}
+
+// SWAP
+function swap(){
+[striker,nonStriker] = [nonStriker,striker];
+}
+
+// WICKET → POPUP
+function wicket(){
+wk++;
+balls++;
+update();
+openPopup();
+}
+
+// POPUP
+function openPopup(){
+
+let left = team.filter(p=>p!==striker && p!==nonStriker);
+
+popupList.innerHTML="";
+
+let suggested = getSuggested(left);
+
+left.forEach(p=>{
+
+let cls = (p===suggested) ? "card highlight" : "card";
+
+popupList.innerHTML += `
+<div class="${cls}">
+${p}
+<button onclick="selectPlayer('${p}')">Select</button>
+</div>`;
+});
+
+popup.style.display="block";
+}
+
+function closePopup(){
+popup.style.display="none";
+}
+
+function selectPlayer(name){
+striker=name;
+closePopup();
+update();
+suggest();
+}
+
+// AI LOGIC
+function getSuggested(left){
+
+let hitters=["Rohit","Vikku","Arvind","Abhishek"];
+let stabilizers=["Amit","Tinu","Ram","Sonu"];
+
+let over=Math.floor(balls/6);
+
+if(over>=15){
+return hitters.find(p=>left.includes(p)) || left[0];
+}
+
+if(over<6 && wk>=2){
+return left.includes("Amit")?"Amit":left[0];
+}
+
+if(wk>=4){
+return stabilizers.find(p=>left.includes(p)) || left[0];
+}
+
+return stabilizers.find(p=>left.includes(p)) || left[0];
+}
+
+// SHOW SUGGESTION
+function suggest(){
+let left = team.filter(p=>p!==striker && p!==nonStriker);
+let next = getSuggested(left);
+nextEl.innerText = "🔥 Suggested: "+next;
+}
 
 </script>
 
