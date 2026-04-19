@@ -1,432 +1,722 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>🏏 Captain AI PRO MAX</title>
+<meta charset="UTF-8">
+<title>Captain AI FINAL FIXED</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <style>
-body{margin:0;background:#020617;color:white;font-family:Arial}
-.screen{display:none;padding:15px}
-.active{display:block}
-h2{text-align:center}
-
-button{
-width:90%;
-padding:14px;
-margin:6px;
-border:none;
-border-radius:12px;
-background:#22c55e;
-color:white;
-font-size:16px;
-}
-
-.run-btn{width:28%;margin:5px;padding:16px;font-size:18px}
-.danger{background:red}
-
-.card{background:#1e293b;padding:15px;margin:10px;border-radius:12px}
-
-.player{
-display:inline-block;
-padding:12px;
-margin:6px;
-border-radius:10px;
-background:#1e293b;
-cursor:pointer;
-}
+body{margin:0;background:#020617;color:#fff;font-family:Arial,sans-serif}
+.screen{display:none;padding:20px}
+.home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+.cardBtn{width:min(420px,90%);padding:20px;margin:10px;background:#1e293b;border-radius:12px;text-align:center;cursor:pointer}
+.big{background:#22c55e}
+button{width:95%;padding:12px;margin:6px;border:none;border-radius:10px;background:#22c55e;color:#fff;cursor:pointer}
+input,select,textarea{width:95%;padding:12px;margin:6px;border-radius:10px;border:none;box-sizing:border-box}
+textarea{min-height:88px;resize:vertical}
+.player{display:inline-block;padding:8px 12px;margin:5px;background:#1e293b;border-radius:8px;cursor:pointer}
 .selected{background:#22c55e}
-
-input,select{
-width:90%;
-padding:14px;
-margin:10px;
-border-radius:10px;
-border:none;
-font-size:16px;
-}
-
-.popup{
-position:fixed;top:0;left:0;width:100%;height:100%;
-background:#000000cc;display:none;
-}
-.popup-content{
-background:#1e293b;margin:20px;padding:20px;border-radius:12px;
-}
-
-.player-card{
-background:#1e293b;padding:18px;margin:10px;border-radius:14px;text-align:center;cursor:pointer;
-font-size:18px;
-}
-.player-card:hover{background:#334155}
-.suggested{border:2px solid #22c55e;background:#064e3b}
+.run-grid{display:grid;grid-template-columns:repeat(3,minmax(80px,1fr));gap:8px}
+.run-btn{width:100%;padding:14px;margin:0}
+.danger{background:#dc2626}
+.secondary{background:#475569}
+.card{background:#1e293b;padding:12px;margin:10px 0;border-radius:10px}
+.popup{position:fixed;inset:0;background:#000000cc;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.popup .card{width:min(420px,100%);max-height:80vh;overflow:auto}
+.suggested{border:2px solid #22c55e}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .card{flex:1 1 220px}
+.muted{color:#cbd5e1;font-size:14px;line-height:1.45}
+.history-list{max-height:240px;overflow:auto}
+.ball-item{padding:8px 0;border-bottom:1px solid #334155;font-size:14px}
+.pill{display:inline-block;background:#0f172a;color:#93c5fd;border:1px solid #1d4ed8;padding:4px 8px;border-radius:999px;font-size:12px}
+h2,h3,h4{margin:8px 0}
 </style>
 </head>
-
 <body>
 
-<!-- HOME -->
-<div id="home" class="screen active">
-<h2>🏏 Captain AI 😈</h2>
-<button onclick="show('add')">Add Player</button>
-<button onclick="show('select')">Select Team</button>
-<button onclick="show('mode')">Start Match</button>
+<div id="home" class="screen home" style="display:flex">
+  <h2>Captain AI</h2>
+  <div class="cardBtn" onclick="show('add')">Add Player</div>
+  <div class="cardBtn" onclick="show('select')">Select Team</div>
+  <div class="cardBtn big" onclick="show('mode')">Start Match</div>
 </div>
 
-<!-- ADD PLAYER -->
 <div id="add" class="screen">
-<h2>Add Player</h2>
-<input id="pName" placeholder="Player Name">
-<input id="pDesc" placeholder="Description">
-<button onclick="addPlayer()">Add</button>
-<button onclick="show('home')">Back</button>
+  <h3>Add Player</h3>
+  <input id="pName" placeholder="Name">
+  <textarea id="pDesc" placeholder="Description / role"></textarea>
+  <button onclick="addPlayer()">Add</button>
+  <button class="secondary" onclick="show('home')">Back</button>
 </div>
 
-<!-- SELECT TEAM -->
 <div id="select" class="screen">
-<h2>Select Playing 11</h2>
-<div id="selectList"></div>
-<button onclick="goMode()">Save Team</button>
-<button onclick="show('home')">Back</button>
+  <h3>Select Team</h3>
+  <div id="list"></div>
+  <button onclick="goMode()">Save</button>
+  <button class="secondary" onclick="show('home')">Back</button>
 </div>
 
-<!-- MATCH SETUP -->
 <div id="mode" class="screen">
-<h2>Match Setup</h2>
-
-<select id="modeSelect">
-<option value="bat">Bat First</option>
-<option value="chase">Chasing</option>
-</select>
-
-<input id="targetInput" placeholder="Target / Projected Score">
-
-<h3>Select Openers</h3>
-<select id="strikerSelect"></select>
-<select id="nonStrikerSelect"></select>
-
-<button onclick="startMatch()">Start Match</button>
-<button onclick="show('home')">Back</button>
+  <h3>Setup</h3>
+  <select id="matchType">
+    <option value="bat">Bat First</option>
+    <option value="chase">Chasing</option>
+  </select>
+  <input id="targetInput" placeholder="Target / Score">
+  <h4>Striker</h4>
+  <select id="sSel"></select>
+  <h4>Non-Striker</h4>
+  <select id="nsSel"></select>
+  <button onclick="startMatch()">Start</button>
+  <button class="secondary" onclick="show('home')">Back</button>
 </div>
 
-<!-- MATCH -->
 <div id="match" class="screen">
+  <div class="card">
+    <h2 id="scoreText">0/0</h2>
+    <div id="oversText" class="pill">0.0 overs</div>
+    <div id="infoText" class="muted"></div>
+    <div id="strikerText"></div>
+    <div id="nonStrikerText"></div>
+  </div>
 
-<div class="card">
-<h2 id="score">0/0</h2>
-<div id="overs">0.0 overs</div>
-<div>Striker: <b id="s"></b></div>
-<div>Non-Striker: <b id="ns"></b></div>
+  <div class="card">
+    <h3>AI Suggestion</h3>
+    <div id="nextText"></div>
+    <div id="reasonText" class="muted"></div>
+  </div>
+
+  <div class="run-grid">
+    <button class="run-btn" onclick="runBall(0)">0</button>
+    <button class="run-btn" onclick="runBall(1)">1</button>
+    <button class="run-btn" onclick="runBall(2)">2</button>
+    <button class="run-btn" onclick="runBall(3)">3</button>
+    <button class="run-btn" onclick="runBall(4)">4</button>
+    <button class="run-btn" onclick="runBall(6)">6</button>
+    <button class="run-btn danger" onclick="wicket()">W</button>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Over Summary</h3>
+      <div id="overHistory" class="history-list"></div>
+    </div>
+    <div class="card">
+      <h3>Ball History</h3>
+      <div id="ballHistory" class="history-list"></div>
+    </div>
+  </div>
+
+  <button onclick="undo()">Undo</button>
+  <button class="danger" onclick="endMatch()">End Match</button>
+  <button class="secondary" onclick="show('home')">Home</button>
 </div>
 
-<div style="text-align:center">
-<button class="run-btn" onclick="run(0)">0</button>
-<button class="run-btn" onclick="run(1)">1</button>
-<button class="run-btn" onclick="run(2)">2</button><br>
-
-<button class="run-btn" onclick="run(3)">3</button>
-<button class="run-btn" onclick="run(4)">4</button>
-<button class="run-btn" onclick="run(5)">5</button><br>
-
-<button class="run-btn" onclick="run(6)">6</button>
-<button class="run-btn danger" onclick="wicket()">W</button>
-</div>
-
-<h3>Extras</h3>
-<div style="text-align:center">
-<button class="run-btn" onclick="wide(0)">WD</button>
-<button class="run-btn" onclick="wide(1)">WD+1</button>
-<button class="run-btn" onclick="wide(2)">WD+2</button><br>
-
-<button class="run-btn" onclick="wide(3)">WD+3</button>
-<button class="run-btn" onclick="wide(4)">WD+4</button>
-<button class="run-btn" onclick="wide(5)">WD+5</button><br>
-
-<button class="run-btn" onclick="noBall(0)">NB</button>
-<button class="run-btn" onclick="noBall(1)">NB+1</button>
-<button class="run-btn" onclick="noBall(2)">NB+2</button><br>
-
-<button class="run-btn" onclick="noBall(3)">NB+3</button>
-<button class="run-btn" onclick="noBall(4)">NB+4</button>
-<button class="run-btn" onclick="noBall(6)">NB+6</button>
-
-<button class="run-btn danger" onclick="runOut()">RUN OUT</button>
-</div>
-
-<h3>Ball History</h3>
-<div id="historyBox"></div>
-
-<button onclick="undo()" style="background:#f59e0b;">Undo</button>
-
-<h3 id="next"></h3>
-<button onclick="reset()">End Match</button>
-
-</div>
-
-<!-- POPUP -->
 <div id="popup" class="popup">
-<div class="popup-content">
-<h3>Select Next Batter</h3>
-<div id="popupList"></div>
-</div>
+  <div class="card">
+    <h3>Select Batter</h3>
+    <div id="popupHint" class="muted"></div>
+    <div id="popupList"></div>
+    <div id="popupActions"></div>
+  </div>
 </div>
 
 <script>
+const playerStorageKey = "players";
+const defaultPlayers = [
+  { name: "Vikas", desc: "Opener" },
+  { name: "Nitin", desc: "Opener / Chotu" },
+  { name: "Pushpa", desc: "Anchor" },
+  { name: "Amit", desc: "Stability" },
+  { name: "Tinu", desc: "Anchor" },
+  { name: "Rohit", desc: "Accelerator" },
+  { name: "Ram", desc: "Stability / Middle Order" },
+  { name: "Sonu", desc: "Middle Order" },
+  { name: "Vishal", desc: "Middle Order" },
+  { name: "Abhishek", desc: "Finisher" },
+  { name: "Vikku", desc: "Finisher" },
+  { name: "Arvind", desc: "Finisher" }
+];
+const roleGroups = {
+  pushpa: ["Pushpa", "Pushpraj"],
+  nitin: ["Nitin", "Chotu"],
+  tinu: ["Tinu"],
+  amit: ["Amit"],
+  rohit: ["Rohit"],
+  abhishek: ["Abhishek"],
+  arvind: ["Arvind"],
+  vikku: ["Vikku"],
+  ram: ["Ram"],
+  sonu: ["Sonu"],
+  vishal: ["Vishal"],
+  vikas: ["Vikas"]
+};
 
-function el(id){return document.getElementById(id);}
+const el = {
+  home: document.getElementById("home"),
+  add: document.getElementById("add"),
+  select: document.getElementById("select"),
+  mode: document.getElementById("mode"),
+  match: document.getElementById("match"),
+  list: document.getElementById("list"),
+  pName: document.getElementById("pName"),
+  pDesc: document.getElementById("pDesc"),
+  matchType: document.getElementById("matchType"),
+  targetInput: document.getElementById("targetInput"),
+  sSel: document.getElementById("sSel"),
+  nsSel: document.getElementById("nsSel"),
+  scoreText: document.getElementById("scoreText"),
+  oversText: document.getElementById("oversText"),
+  infoText: document.getElementById("infoText"),
+  strikerText: document.getElementById("strikerText"),
+  nonStrikerText: document.getElementById("nonStrikerText"),
+  nextText: document.getElementById("nextText"),
+  reasonText: document.getElementById("reasonText"),
+  overHistory: document.getElementById("overHistory"),
+  ballHistory: document.getElementById("ballHistory"),
+  popup: document.getElementById("popup"),
+  popupHint: document.getElementById("popupHint"),
+  popupList: document.getElementById("popupList"),
+  popupActions: document.getElementById("popupActions")
+};
 
-// INIT PLAYERS
-if(!localStorage.players){
-localStorage.players = JSON.stringify([
-{name:"Abhishek"},{name:"Pushpraj"},{name:"Vikas"},{name:"Nitin"},
-{name:"Amit"},{name:"Tinu"},{name:"Ram"},{name:"Rohit"},
-{name:"Vikku"},{name:"Sonu"},{name:"Vishal"},{name:"Arvind"},{name:"Rohan"}
-]);
+let players = hydratePlayers();
+let team = [];
+let score = 0;
+let wickets = 0;
+let balls = 0;
+let striker = "";
+let nonStriker = "";
+let stats = {};
+let out = [];
+let undoStack = [];
+let ballLog = [];
+let wicketLog = [];
+let battingOrder = [];
+let incomingBatterEnd = "striker";
+
+function hydratePlayers() {
+  let storedPlayers = [];
+  try {
+    storedPlayers = JSON.parse(localStorage.getItem(playerStorageKey) || "[]");
+  } catch (error) {
+    storedPlayers = [];
+  }
+
+  const merged = [...storedPlayers];
+  defaultPlayers.forEach((defaultPlayer) => {
+    const existing = merged.find((player) => player.name && player.name.toLowerCase() === defaultPlayer.name.toLowerCase());
+    if (!existing) {
+      merged.push({ ...defaultPlayer });
+      return;
+    }
+    if (!existing.desc && defaultPlayer.desc) {
+      existing.desc = defaultPlayer.desc;
+    }
+  });
+
+  merged.sort((a, b) => a.name.localeCompare(b.name));
+  localStorage.setItem(playerStorageKey, JSON.stringify(merged));
+  return merged;
 }
 
-let players = JSON.parse(localStorage.players);
-let team=[], outPlayers=[];
-let score=0,wk=0,balls=0;
-let striker="",nonStriker="";
-let stats={}, history=[];
-
-// NAV
-function show(id){
-document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-el(id).classList.add('active');
-if(id==="select") renderSelect();
+function resetMatchState() {
+  score = 0;
+  wickets = 0;
+  balls = 0;
+  striker = "";
+  nonStriker = "";
+  stats = {};
+  out = [];
+  undoStack = [];
+  ballLog = [];
+  wicketLog = [];
+  battingOrder = [];
+  incomingBatterEnd = "striker";
+  closePopup();
 }
 
-// ADD PLAYER
-function addPlayer(){
-if(!pName.value){alert("Enter name");return;}
-players.push({name:pName.value});
-localStorage.players = JSON.stringify(players);
-pName.value="";pDesc.value="";
-alert("Added");
+function show(id) {
+  document.querySelectorAll(".screen").forEach((screen) => {
+    screen.style.display = "none";
+  });
+  document.getElementById(id).style.display = "block";
+  if (id === "select") render();
+  if (id === "mode") populateModeSelectors();
 }
 
-// SELECT TEAM
-function renderSelect(){
-el("selectList").innerHTML="";
-players.forEach(p=>{
-let cls = team.includes(p.name)?"player selected":"player";
-el("selectList").innerHTML+=
-`<div class="${cls}" onclick="toggle('${p.name}')">${p.name}</div>`;
-});
-}
-function toggle(n){
-team.includes(n)?team=team.filter(p=>p!==n):team.push(n);
-renderSelect();
-}
-
-// MODE
-function goMode(){
-if(team.length<2){alert("Select players");return;}
-show("mode");
-
-el("strikerSelect").innerHTML="";
-el("nonStrikerSelect").innerHTML="";
-team.forEach(p=>{
-el("strikerSelect").innerHTML+=`<option>${p}</option>`;
-el("nonStrikerSelect").innerHTML+=`<option>${p}</option>`;
-});
+function addPlayer() {
+  const name = el.pName.value.trim();
+  const desc = el.pDesc.value.trim();
+  if (!name) {
+    alert("Enter player name.");
+    return;
+  }
+  if (players.some((player) => player.name.toLowerCase() === name.toLowerCase())) {
+    alert("Player already exists.");
+    return;
+  }
+  players.push({ name, desc });
+  players.sort((a, b) => a.name.localeCompare(b.name));
+  localStorage.setItem(playerStorageKey, JSON.stringify(players));
+  el.pName.value = "";
+  el.pDesc.value = "";
+  alert("Added");
 }
 
-// START MATCH
-function startMatch(){
-striker=el("strikerSelect").value;
-nonStriker=el("nonStrikerSelect").value;
-
-if(striker===nonStriker){alert("Different players");return;}
-
-score=0;wk=0;balls=0;outPlayers=[];history=[];
-team.forEach(p=>stats[p]={runs:0,balls:0});
-
-show("match");
-update();
-suggest();
-renderHistory(); // FIXED
+function render() {
+  el.list.innerHTML = "";
+  players.sort((a, b) => a.name.localeCompare(b.name));
+  players.forEach((player) => {
+    const selected = team.includes(player.name);
+    const div = document.createElement("div");
+    div.className = selected ? "player selected" : "player";
+    div.textContent = player.name;
+    div.onclick = () => toggle(player.name);
+    el.list.appendChild(div);
+  });
 }
 
-// SAVE STATE (FIXED)
-function saveState(type,data){
-history.push({
-score:score,
-wk:wk,
-balls:balls,
-striker:striker,
-nonStriker:nonStriker,
-stats:JSON.parse(JSON.stringify(stats)),
-outPlayers:[...outPlayers],
-type:type,
-data:data||{}
-});
+function toggle(name) {
+  if (team.includes(name)) {
+    team = team.filter((player) => player !== name);
+  } else {
+    team.push(name);
+  }
+  render();
 }
 
-// UPDATE
-function update(){
-el("score").innerText=score+"/"+wk;
-el("overs").innerText=Math.floor(balls/6)+"."+(balls%6)+" overs";
-el("s").innerText=striker+" ("+stats[striker].runs+")";
-el("ns").innerText=nonStriker+" ("+stats[nonStriker].runs+")";
+function populateModeSelectors() {
+  el.sSel.innerHTML = "";
+  el.nsSel.innerHTML = "";
+  team.forEach((player) => {
+    const option1 = document.createElement("option");
+    option1.value = player;
+    option1.textContent = player;
+    el.sSel.appendChild(option1);
+    const option2 = document.createElement("option");
+    option2.value = player;
+    option2.textContent = player;
+    el.nsSel.appendChild(option2);
+  });
+
+  if (team.length >= 2) {
+    const defaultStriker = findPlayerInList(team, roleGroups.vikas) || findPlayerInList(team, roleGroups.nitin) || team[0];
+    const defaultNonStriker = team.find((player) => player !== defaultStriker && matchNames(player, roleGroups.nitin))
+      || team.find((player) => player !== defaultStriker)
+      || team[1];
+    el.sSel.value = defaultStriker;
+    el.nsSel.value = defaultNonStriker;
+  }
 }
 
-// RUN
-function run(r){
-saveState("run",{r});
-score+=r;balls++;
-stats[striker].runs+=r;stats[striker].balls++;
-if(r%2) swap();
-if(balls%6===0) swap();
-update();suggest();renderHistory();
+function goMode() {
+  if (team.length < 2) {
+    alert("Select at least 2 players.");
+    return;
+  }
+  show("mode");
 }
 
-function swap(){[striker,nonStriker]=[nonStriker,striker];}
+function startMatch() {
+  if (team.length < 2) {
+    alert("Select at least 2 players.");
+    return;
+  }
+  if (!el.sSel.value || !el.nsSel.value || el.sSel.value === el.nsSel.value) {
+    alert("Choose different striker and non-striker.");
+    return;
+  }
 
-// WICKET
-function wicket(){
-saveState("wicket",{});
-outPlayers.push(striker);
-wk++;balls++;stats[striker].balls++;
-update();openPopup();renderHistory();
+  resetMatchState();
+  striker = el.sSel.value;
+  nonStriker = el.nsSel.value;
+  team.forEach((player) => {
+    stats[player] = { runs: 0, balls: 0 };
+  });
+  battingOrder = [striker, nonStriker];
+  show("match");
+  renderMatch();
 }
 
-// RUNOUT
-function runOut(){
-saveState("runout",{});
-outPlayers.push(striker);
-wk++;balls++;stats[striker].balls++;
-update();openPopup();renderHistory();
+function saveState() {
+  undoStack.push({
+    score,
+    wickets,
+    balls,
+    striker,
+    nonStriker,
+    stats: JSON.parse(JSON.stringify(stats)),
+    out: [...out],
+    ballLog: JSON.parse(JSON.stringify(ballLog)),
+    wicketLog: JSON.parse(JSON.stringify(wicketLog)),
+    battingOrder: [...battingOrder],
+    incomingBatterEnd
+  });
 }
 
-// WIDE
-function wide(r=0){
-saveState("wide",{r});
-score+=1+r;
-if(r%2) swap();
-update();renderHistory();
+function runBall(runs) {
+  if (!striker || !nonStriker) {
+    return;
+  }
+  saveState();
+
+  const facedBy = striker;
+  score += runs;
+  balls += 1;
+  stats[facedBy].runs += runs;
+  stats[facedBy].balls += 1;
+
+  ballLog.push({
+    over: Math.floor((balls - 1) / 6) + 1,
+    ballInOver: ((balls - 1) % 6) + 1,
+    batter: facedBy,
+    result: String(runs),
+    score: score + "/" + wickets
+  });
+
+  if (runs % 2 === 1) swapBatters();
+  if (balls % 6 === 0) swapBatters();
+
+  renderMatch();
 }
 
-// NO BALL
-function noBall(r=0){
-saveState("noball",{r});
-score+=1+r;
-stats[striker].runs+=r;
-update();renderHistory();
+function wicket() {
+  if (!striker || !nonStriker) {
+    return;
+  }
+  saveState();
+
+  const dismissed = striker;
+  wickets += 1;
+  balls += 1;
+  stats[dismissed].balls += 1;
+  out.push(dismissed);
+  wicketLog.push({
+    player: dismissed,
+    wicketNo: wickets,
+    over: balls / 6
+  });
+  ballLog.push({
+    over: Math.floor((balls - 1) / 6) + 1,
+    ballInOver: ((balls - 1) % 6) + 1,
+    batter: dismissed,
+    result: "W",
+    score: score + "/" + wickets
+  });
+
+  incomingBatterEnd = balls % 6 === 0 ? "nonStriker" : "striker";
+  openPopup();
+  renderMatch();
 }
 
-// AI ROLE
-function getRole(name){
-name=name.toLowerCase();
-if(name.includes("rohit")||name.includes("vikku")||name.includes("arvind")||name.includes("abhishek")) return "hitter";
-if(name.includes("amit")||name.includes("tinu")||name.includes("ram")||name.includes("sonu")) return "stabilizer";
-return "balanced";
+function swapBatters() {
+  [striker, nonStriker] = [nonStriker, striker];
 }
 
-// AI SUGGEST
-function getBestPlayer(left){
-let oversDone=balls/6;
-let wickets=wk;
+function openPopup() {
+  const left = getAvailableBatters();
+  const suggestion = best(left);
+  el.popupHint.textContent = suggestion.reason || "No suggestion available.";
+  el.popupList.innerHTML = "";
+  el.popupActions.innerHTML = "";
 
-let hitters=left.filter(p=>getRole(p)==="hitter");
-let stabilizers=left.filter(p=>getRole(p)==="stabilizer");
-let balanced=left.filter(p=>getRole(p)==="balanced");
+  if (!left.length) {
+    el.popupList.innerHTML = "<div class=\"muted\">No batter left. Innings is complete.</div>";
+    const finishButton = document.createElement("button");
+    finishButton.className = "danger";
+    finishButton.textContent = "Finish Innings";
+    finishButton.onclick = () => {
+      closePopup();
+      endMatch();
+    };
+    el.popupActions.appendChild(finishButton);
+    el.popup.style.display = "flex";
+    return;
+  }
 
-if(oversDone<6 && wickets>=2) return stabilizers[0]||left[0];
-if(wickets>=5) return stabilizers.find(p=>p.includes("Amit"))||
-stabilizers.find(p=>p.includes("Ram"))||stabilizers[0]||left[0];
-if(oversDone>=15){
-return hitters.find(p=>p.includes("Rohit"))||
-hitters.find(p=>p.includes("Abhishek"))||
-hitters[0]||left[0];
-}
-return balanced[0]||stabilizers[0]||left[0];
-}
-
-function suggest(){
-let left=team.filter(p=>!outPlayers.includes(p)&&p!==striker&&p!==nonStriker);
-if(left.length===0){el("next").innerText="All Out";return;}
-let best=getBestPlayer(left);
-el("next").innerText="🔥 Next: "+best;
-}
-
-// POPUP
-function openPopup(){
-let left=team.filter(p=>!outPlayers.includes(p)&&p!==nonStriker);
-el("popupList").innerHTML="";
-let best=getBestPlayer(left);
-
-left.forEach(p=>{
-let cls=p===best?"player-card suggested":"player-card";
-el("popupList").innerHTML+=`
-<div class="${cls}" onclick="selectPlayer('${p}')">
-${p} ${p===best?'🔥':''}
-</div>`;
-});
-el("popup").style.display="block";
+  left.forEach((player) => {
+    const div = document.createElement("div");
+    div.className = player === suggestion.name ? "card suggested" : "card";
+    div.textContent = player;
+    div.onclick = () => pick(player);
+    el.popupList.appendChild(div);
+  });
+  el.popup.style.display = "flex";
 }
 
-function selectPlayer(n){
-striker=n;
-el("popup").style.display="none";
-update();suggest();
+function closePopup() {
+  el.popup.style.display = "none";
 }
 
-// 🔥 HISTORY FIXED
-function renderHistory(){
+function pick(player) {
+  if (!player) {
+    return;
+  }
 
-let box=el("historyBox");
-if(!box) return;
+  if (incomingBatterEnd === "nonStriker") {
+    swapBatters();
+    nonStriker = player;
+  } else {
+    striker = player;
+  }
 
-box.innerHTML="";
-
-let overMap={},ballCount=0;
-
-history.forEach(h=>{
-
-let text="-";
-
-if(h.type==="run") text=h.data?.r ?? 0;
-if(h.type==="wicket") text="W";
-if(h.type==="runout") text="RO";
-if(h.type==="wide") text="WD"+(h.data?.r ? "+"+h.data.r:"");
-if(h.type==="noball") text="NB"+(h.data?.r ? "+"+h.data.r:"");
-
-if(h.type!=="wide" && h.type!=="noball") ballCount++;
-
-let over=Math.floor((ballCount-1)/6);
-
-if(!overMap[over]) overMap[over]=[];
-
-overMap[over].push(text);
-});
-
-Object.keys(overMap).reverse().forEach(o=>{
-
-let balls=overMap[o].join(" ");
-
-box.innerHTML+=`
-<div style="background:#1e293b;padding:10px;margin:8px;border-radius:10px;">
-<b>Over ${parseInt(o)+1}</b> → ${balls}
-</div>`;
-});
+  if (!battingOrder.includes(player)) {
+    battingOrder.push(player);
+  }
+  incomingBatterEnd = "striker";
+  closePopup();
+  renderMatch();
 }
 
-// UNDO
-function undo(){
-if(history.length===0){alert("Nothing to undo");return;}
-let prev=history.pop();
-score=prev.score;wk=prev.wk;balls=prev.balls;
-striker=prev.striker;nonStriker=prev.nonStriker;
-stats=prev.stats;outPlayers=prev.outPlayers;
-update();suggest();renderHistory();
+function undo() {
+  const prev = undoStack.pop();
+  if (!prev) {
+    alert("No previous ball to undo.");
+    return;
+  }
+
+  score = prev.score;
+  wickets = prev.wickets;
+  balls = prev.balls;
+  striker = prev.striker;
+  nonStriker = prev.nonStriker;
+  stats = prev.stats;
+  out = prev.out;
+  ballLog = prev.ballLog;
+  wicketLog = prev.wicketLog;
+  battingOrder = prev.battingOrder;
+  incomingBatterEnd = prev.incomingBatterEnd;
+  closePopup();
+  renderMatch();
 }
 
-// RESET
-function reset(){
-team=[];outPlayers=[];show("home");
+function endMatch() {
+  if (!confirm("End this match and go back home?")) {
+    return;
+  }
+
+  const summary = "Final Score: " + score + "/" + wickets + " in " + formatOvers(balls) + " overs";
+  resetMatchState();
+  show("home");
+  alert(summary);
 }
 
+function renderMatch() {
+  el.scoreText.textContent = score + "/" + wickets;
+  el.oversText.textContent = formatOvers(balls) + " overs";
+  el.infoText.textContent = buildInfoText();
+  el.strikerText.textContent = striker ? striker + " " + stats[striker].runs + "(" + stats[striker].balls + ")" : "";
+  el.nonStrikerText.textContent = nonStriker ? nonStriker + " " + stats[nonStriker].runs + "(" + stats[nonStriker].balls + ")" : "";
+
+  const suggestion = best(getAvailableBatters());
+  el.nextText.textContent = suggestion.name ? "Suggested next batter: " + suggestion.name : "Suggested next batter: -";
+  el.reasonText.textContent = suggestion.reason || "";
+
+  renderOverHistory();
+  renderBallHistory();
+}
+
+function renderOverHistory() {
+  if (!ballLog.length) {
+    el.overHistory.innerHTML = "<div class=\"muted\">No balls yet.</div>";
+    return;
+  }
+
+  const overMap = {};
+  ballLog.forEach((entry) => {
+    if (!overMap[entry.over]) {
+      overMap[entry.over] = [];
+    }
+    overMap[entry.over].push(entry.result);
+  });
+
+  const overs = Object.keys(overMap).map(Number).sort((a, b) => b - a);
+  el.overHistory.innerHTML = overs.map((overNo) => {
+    return "<div class=\"ball-item\">Over " + overNo + ": " + overMap[overNo].join(" ") + "</div>";
+  }).join("");
+}
+
+function renderBallHistory() {
+  if (!ballLog.length) {
+    el.ballHistory.innerHTML = "<div class=\"muted\">No balls yet.</div>";
+    return;
+  }
+
+  const items = [...ballLog].reverse().map((entry) => {
+    const label = (entry.over - 1) + "." + entry.ballInOver + " - " + entry.batter + " - " + entry.result + " (" + entry.score + ")";
+    return "<div class=\"ball-item\">" + label + "</div>";
+  });
+  el.ballHistory.innerHTML = items.join("");
+}
+
+function buildInfoText() {
+  const typeLabel = el.matchType.value === "bat" ? "Bat First" : "Chasing";
+  const target = el.targetInput.value.trim();
+  const parts = [typeLabel];
+
+  if (target) {
+    parts.push((el.matchType.value === "bat" ? "Planned score" : "Target") + ": " + target);
+  }
+  if (wickets >= 0) {
+    parts.push("Wickets down: " + wickets);
+  }
+  return parts.join(" | ");
+}
+
+function getAvailableBatters() {
+  return team.filter((player) => !out.includes(player) && player !== striker && player !== nonStriker);
+}
+
+function best(left) {
+  if (!left.length) {
+    return { name: "", reason: "All batters have already batted." };
+  }
+  if (el.matchType.value === "bat") {
+    return bestBatFirst(left);
+  }
+  return bestGeneral(left);
+}
+
+function bestBatFirst(left) {
+  const over = balls / 6;
+  const nextSlot = battingOrder.length + 1;
+  const oversLeft = 20 - over;
+  const lastOut = wicketLog.length ? wicketLog[wicketLog.length - 1].player : "";
+  const slot4 = battingOrder[3] || "";
+
+  if (nextSlot === 3) {
+    const pushpa = findPlayerInList(left, roleGroups.pushpa);
+    if (pushpa) {
+      return { name: pushpa, reason: "No. 3 anchor rule: send Pushpa after the first wicket to stabilize the innings." };
+    }
+  }
+
+  if (nextSlot === 4) {
+    const amit = findPlayerInList(left, roleGroups.amit);
+    const tinu = findPlayerInList(left, roleGroups.tinu);
+    if (wickets >= 2 && over < 6 && amit) {
+      return { name: amit, reason: "Powerplay collapse rule: 2 wickets down inside 6 overs, so Amit comes in to play safe." };
+    }
+    if (over >= 6 && tinu) {
+      return { name: tinu, reason: "Post-powerplay anchor rule: Tinu should hold one end from overs 6 to 10." };
+    }
+    if (tinu) {
+      return { name: tinu, reason: "Flexible No. 4: Tinu is the preferred anchor when there is no early collapse." };
+    }
+    if (amit) {
+      return { name: amit, reason: "Flexible No. 4 fallback: Amit adds stability if Tinu is unavailable." };
+    }
+  }
+
+  if (nextSlot === 5) {
+    const rohit = findPlayerInList(left, roleGroups.rohit);
+    const amit = findPlayerInList(left, roleGroups.amit);
+    const tinu = findPlayerInList(left, roleGroups.tinu);
+    if (over >= 10 && rohit) {
+      return { name: rohit, reason: "Overs 10 to 15 acceleration rule: Rohit should be on the crease to lift the scoring rate." };
+    }
+    if (matchNames(slot4, roleGroups.tinu) && over < 10 && amit) {
+      return { name: amit, reason: "Tinu got used at No. 4 early, so Amit is next to keep the innings steady under 10 overs." };
+    }
+    if (matchNames(slot4, roleGroups.amit) && over < 10 && tinu) {
+      return { name: tinu, reason: "Amit was used at No. 4 early, so Tinu now becomes the anchor under 10 overs." };
+    }
+  }
+
+  if (over >= 10 && over < 15) {
+    const rohit = findPlayerInList(left, roleGroups.rohit);
+    if (rohit) {
+      return { name: rohit, reason: "Middle-phase acceleration rule: Rohit is preferred between overs 10 and 15." };
+    }
+  }
+
+  if (over >= 14) {
+    const abhishek = findPlayerInList(left, roleGroups.abhishek);
+    if (abhishek) {
+      return { name: abhishek, reason: "Death-overs entry rule: Abhishek should come in once the innings crosses 14 overs." };
+    }
+  }
+
+  if (oversLeft <= 5) {
+    const finisher = findPlayerInList(left, [...roleGroups.abhishek, ...roleGroups.arvind, ...roleGroups.vikku]);
+    if (finisher) {
+      return { name: finisher, reason: "Last-5-overs finishing rule: prefer Abhishek, Arvind, or Vikku to close the innings." };
+    }
+  }
+
+  if (wickets >= 5 && over < 14) {
+    if (matchNames(lastOut, roleGroups.ram)) {
+      const sonu = findPlayerInList(left, roleGroups.sonu);
+      if (sonu) {
+        return { name: sonu, reason: "6th wicket adjustment: Ram fell early, so Sonu should follow under 14 overs." };
+      }
+    }
+    if (matchNames(lastOut, roleGroups.sonu)) {
+      const ram = findPlayerInList(left, roleGroups.ram);
+      if (ram) {
+        return { name: ram, reason: "6th wicket adjustment: Sonu fell early, so Ram should follow under 14 overs." };
+      }
+    }
+  }
+
+  if (wickets >= 4 && over < 14) {
+    const middleOrder = findPlayerInList(left, [...roleGroups.ram, ...roleGroups.sonu, ...roleGroups.vishal]);
+    if (middleOrder) {
+      return { name: middleOrder, reason: "Early middle-order recovery: Ram, Sonu, or Vishal should rebuild if wickets fall before the death overs." };
+    }
+  }
+
+  const anchor = findPlayerInList(left, [...roleGroups.pushpa, ...roleGroups.tinu, ...roleGroups.amit]);
+  if (over < 10 && anchor) {
+    return { name: anchor, reason: "Overs 1 to 10 plan: keep an anchor on the pitch for run-a-ball stability." };
+  }
+
+  const finisher = findPlayerInList(left, [...roleGroups.abhishek, ...roleGroups.arvind, ...roleGroups.vikku]);
+  if (over >= 15 && finisher) {
+    return { name: finisher, reason: "Death-overs fallback: bring in a finisher for the final five overs." };
+  }
+
+  return { name: left[0], reason: "Fallback suggestion: next available batter." };
+}
+
+function bestGeneral(left) {
+  const over = balls / 6;
+  if (over < 10) {
+    const anchor = findPlayerInList(left, [...roleGroups.pushpa, ...roleGroups.tinu, ...roleGroups.amit]);
+    if (anchor) {
+      return { name: anchor, reason: "General chase mode: use a stable batter through the middle overs." };
+    }
+  }
+  if (over >= 10 && over < 15) {
+    const rohit = findPlayerInList(left, roleGroups.rohit);
+    if (rohit) {
+      return { name: rohit, reason: "General chase mode: Rohit is the accelerator through overs 10 to 15." };
+    }
+  }
+  const finisher = findPlayerInList(left, [...roleGroups.abhishek, ...roleGroups.arvind, ...roleGroups.vikku]);
+  if (finisher) {
+    return { name: finisher, reason: "General chase mode: prefer a finisher late in the innings." };
+  }
+  return { name: left[0], reason: "Fallback suggestion: next available batter." };
+}
+
+function formatOvers(totalBalls) {
+  return Math.floor(totalBalls / 6) + "." + (totalBalls % 6);
+}
+
+function matchNames(playerName, aliases) {
+  if (!playerName) {
+    return false;
+  }
+  return aliases.some((alias) => alias.toLowerCase() === playerName.toLowerCase());
+}
+
+function findPlayerInList(list, aliases) {
+  return list.find((player) => matchNames(player, aliases)) || "";
+}
+
+render();
 </script>
 
 </body>
